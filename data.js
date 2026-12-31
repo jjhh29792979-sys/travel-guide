@@ -15,7 +15,7 @@ const SLOTS = ["아침", "오전", "점심", "오후", "저녁", "밤"];
 const SLOT_FIRST = { "아침": "spot", "오전": "cafe", "점심": "meal", "오후": "spot", "저녁": "meal", "밤": "beer" };
 
 const DEFAULT_TRIPS = [{
-  id: "namhae-2027", v: 4,
+  id: "namhae-2027", v: 5,
   removed: ["p5", "p6", "p7", "p8", "p9", "p10", "p17", "p18", "p19", "p23", "p29", "p36"],   // 별점 4점 미만이라 뺀 곳 (이미 저장된 화면에서도 정리)
   title: "남해", start: "2026-12-31", days: 2, center: [34.79, 127.965], zoom: 11,
   places: [
@@ -39,12 +39,22 @@ const DEFAULT_TRIPS = [{
     { id: "p28", since: 3, rate: 4.1, rateN: 7, cat: "beer", name: "비스트로 36", lat: 34.7994, lng: 128.0395, approx: true, addr: "경남 남해군 삼동면 독일로 71-1", tel: "055-853-8991", hours: "11:00~18:00, 주 1일 휴무", memo: "커리부어스트 7,000, 소시지에 맥주" },
     { id: "p30", since: 3, rate: 4.5, rateN: 5, cat: "cafe", name: "그루370", lat: 34.785, lng: 127.848, approx: true, addr: "경남 남해군 남면 남서대로1249번길 43", tel: "0507-1304-5919", hours: "10:30~17:30, 화·수 휴무", memo: "바다 앞 피자와 맥주. 시금치 불고기 피자 25,000" },
     { id: "p31", since: 3, rate: 4.4, rateN: 18, cat: "cafe", name: "카페 톨", lat: 34.7275, lng: 127.893, approx: true, addr: "경남 남해군 남면 남면로679번길 17-27", tel: "0507-1497-8520", hours: "금~일 10:30~17:30, 화·수·목 휴무", memo: "다랭이마을 전망. 쌀빵과 유자 스무디 9,000" },
-    { id: "p32", since: 3, rate: 4.3, rateN: 16, cat: "cafe", name: "남해촌집 화소반", lat: 34.724, lng: 127.988, approx: true, addr: "경남 남해군 상주면 상주로74번길 6", tel: "010-5088-8888", hours: "10:00~18:00로 알려짐", memo: "바닷가 옛집 카페. 팥빙수 9,000, 단팥죽 8,000" },
+    { id: "p32", since: 3, rate: 4.3, rateN: 16, cat: "cafe", name: "남해촌집 화소반", lat: 34.724, lng: 127.988, approx: true, addr: "경남 남해군 상주면 상주로74번길 6", tel: "010-5088-8888", hours: "10:00~18:00로 알려짐", memo: "바닷가 옛집 카페. 팥빙수 9,000, 단팥죽 8,000", yt: "https://www.youtube.com/watch?v=oYvyvmMB3Os" },
     { id: "p33", since: 3, rate: 4.7, rateN: 6, cat: "cafe", name: "남해라운지32", lat: 34.762, lng: 127.907, approx: true, addr: "경남 남해군 남면 남서대로 539", tel: "0507-1475-0699", hours: "09:00~19:50 (주문 마감 19:20)", memo: "대형 바다 전망 카페. 딸기 크로플 15,900" },
-    { id: "p34", since: 3, rate: 4.3, rateN: 13, cat: "cafe", name: "앵강마켓", lat: 34.77, lng: 127.895, approx: true, addr: "경남 남해군 남면 남서대로 772", tel: "055-863-0772", hours: "11:00~17:30", memo: "양갱 3,000부터, 브루잉 커피 6,500. 선물용" },
+    { id: "p34", since: 3, rate: 4.3, rateN: 13, cat: "cafe", name: "앵강마켓", lat: 34.77, lng: 127.895, approx: true, addr: "경남 남해군 남면 남서대로 772", tel: "055-863-0772", hours: "11:00~17:30", memo: "양갱 3,000부터, 브루잉 커피 6,500. 선물용", yt: "https://www.youtube.com/watch?v=oYvyvmMB3Os" },
     { id: "p35", since: 3, rate: 4.2, rateN: 15, cat: "cafe", name: "돌창고 프로젝트", lat: 34.818, lng: 127.85, approx: true, addr: "경남 남해군 서면 스포츠로 487", tel: "0507-1333-1965", hours: "12:00~17:00, 화·수 휴무", memo: "옛 창고 카페. 미숫가루 5,500, 쑥떡 4,000", yt: "https://www.youtube.com/watch?v=kXeaPB_RUTM" },
     { id: "p37", since: 3, cat: "spot", name: "다랭이마을", lat: 34.7275, lng: 127.8935, approx: true, addr: "경남 남해군 남면 남면로679번길 21", hours: "상시", memo: "바다로 이어지는 계단식 논. 계단이 많아 편한 신발", yt: "https://www.youtube.com/watch?v=2uzzGe1_uBc" },
-    { id: "p38", since: 3, cat: "spot", name: "보리암", lat: 34.7517, lng: 127.983, approx: true, addr: "경남 남해군 상주면 보리암로 665", hours: "방문 전 확인", memo: "금산 위 절에서 보는 바다. 입장료 1,000", yt: "https://www.youtube.com/watch?v=2uzzGe1_uBc" }
+    { id: "p38", since: 3, cat: "spot", name: "보리암", lat: 34.7517, lng: 127.983, approx: true, addr: "경남 남해군 상주면 보리암로 665", hours: "방문 전 확인", memo: "금산 위 절에서 보는 바다. 입장료 1,000", yt: "https://www.youtube.com/watch?v=2uzzGe1_uBc" },
+    { id: "p39", since: 5, rate: 5.0, rateN: 2, cat: "meal", name: "피자피네", lat: 34.855, lng: 127.888, approx: true, addr: "경남 남해군 남해읍 남해대로 2951-129", tel: "0507-1430-4788", hours: "11:00~17:00 (주문 마감 16:00), 화·수 휴무로 알려짐", memo: "산속 화덕피자. 한우불고기 피자 35,000, 두부리코타 피자 28,000. 음식이 천천히 나옴", yt: "https://www.youtube.com/watch?v=JO9eofpkq-o&t=120s" },
+    { id: "p40", since: 5, rate: 4.7, rateN: 10, cat: "meal", name: "헐스밴드", lat: 34.8045, lng: 127.836, approx: true, addr: "경남 남해군 서면 남서대로1517번길 44", tel: "0507-1310-9332", hours: "11:00~17:30 (주문 마감 16:40), 수·목 휴무로 알려짐", memo: "장항 바다 앞 화덕피자. 페페로니 19,000. 자리가 적어 포장도 좋음", yt: "https://www.youtube.com/watch?v=oYvyvmMB3Os&t=817s" },
+    { id: "p41", since: 5, rate: 4.7, rateN: 5, cat: "meal", name: "다길김밥", lat: 34.829, lng: 127.9995, approx: true, addr: "경남 남해군 삼동면 동부대로1876번다길 1", tel: "0507-1415-8489", hours: "금·월 10:00~15:00, 토·일 10:00~16:00, 화·수 휴무", memo: "포장 전문. 잠봉블랑김밥 8,500이 무난. 묵은지참치 7,000은 참치가 들어감", yt: "https://www.youtube.com/watch?v=kXeaPB_RUTM&t=278s" },
+    { id: "p42", since: 5, rate: 5.0, rateN: 3, cat: "cafe", name: "누밸당스", lat: 34.8386, lng: 127.8937, approx: true, addr: "경남 남해군 남해읍 화전로38번길 36", tel: "0507-1389-5645", hours: "09:00~22:00 (주문 마감 21:30)", memo: "꼬지사께와 같은 골목 빵집. 유자 스콘 5,500, 소금빵 3,000", yt: "https://www.youtube.com/watch?v=JO9eofpkq-o&t=1301s" },
+    { id: "p43", since: 5, cat: "spot", name: "파라다랑스", lat: 34.735, lng: 127.955, approx: true, addr: "경남 남해군 상주면 양아로540번길 37-16", tel: "0507-1306-5863", hours: "09:00~18:00 (주문 마감 17:30)", memo: "다랑이논과 바다가 보이는 정원과 카페. 입장 무료, 유채꽃은 봄", yt: "https://www.youtube.com/watch?v=JO9eofpkq-o&t=941s" },
+    { id: "p44", since: 5, cat: "spot", name: "대국산성", query: "남해 대국산성", lat: 34.9, lng: 127.9, approx: true, addr: "", hours: "상시", memo: "산 정상(376m) 돌성에서 보는 바다. 입장 무료. 겨울 산길이라 편한 신발", yt: "https://www.youtube.com/watch?v=JO9eofpkq-o&t=412s" },
+    { id: "p45", since: 5, cat: "spot", name: "상상양떼목장 편백숲", lat: 34.915, lng: 127.93, approx: true, addr: "경남 남해군 설천면 설천로775번길 364", tel: "055-862-5300", hours: "겨울 09:00~17:00 (입장 마감 16:00)", memo: "양 먹이 주기와 편백숲 산책. 성인 9,000", yt: "https://www.youtube.com/watch?v=JO9eofpkq-o&t=585s" },
+    { id: "p46", since: 5, cat: "spot", name: "앵강다숲", lat: 34.779, lng: 127.935, approx: true, addr: "경남 남해군 이동면 성남로 99", tel: "055-863-8778", hours: "상시", memo: "바닷가 숲 산책로", yt: "https://www.youtube.com/watch?v=JO9eofpkq-o&t=981s" },
+    { id: "p47", since: 5, cat: "spot", name: "초록스토어", lat: 34.83, lng: 127.999, approx: true, addr: "경남 남해군 삼동면 동부대로1876번길 38", hours: "네이버에서 확인", memo: "지족마을 소품 가게. 걸어서 2분 거리에 소품 가게 '기록의밭'", yt: "https://www.youtube.com/watch?v=kXeaPB_RUTM&t=537s" },
+    { id: "p48", since: 5, cat: "spot", name: "남해웰컴센터", lat: 34.943, lng: 127.873, approx: true, addr: "경남 남해군 설천면 남해대로 4214", tel: "055-864-0661", hours: "09:00~18:00", memo: "남해대교 앞 전망과 기념품. 관광지 할인용 '남해로온 주민증' 확인", yt: "https://www.youtube.com/watch?v=kXeaPB_RUTM&t=971s" }
   ],
   plan: [
     { id: "i1", day: 1, slot: "밤", place: "p3", memo: "포장해서 숙소에서. 되는지 전화 먼저" },
