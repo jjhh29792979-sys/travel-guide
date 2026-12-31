@@ -32,7 +32,7 @@ function baseSVG(v) {
 /* ---------- 핀 ---------- */
 const textW = s => [...String(s)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 13 : 7.5), 0);
 // nodes: [{id, name, color, x, y, num, on, chosen}]  num이 있으면 번호 핀
-function pinSVG({ w, h, nodes, route, mind }) {
+function pinSVG({ w, h, nodes, route, mind, me, dest }) {
   nodes = nodes.filter(n => n.x > -30 && n.y > -30 && n.x < w + 30 && n.y < h + 30);
   nodes.forEach(n => { n.r = n.num ? 14 : n.on ? 10 : 8; n.px = n.x; n.py = n.y; });
   // 겹친 핀은 조금씩 밀어 모두 보이게
@@ -63,6 +63,8 @@ function pinSVG({ w, h, nodes, route, mind }) {
       + (n.num ? `<text x="${n.px}" y="${n.py + 4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${n.num}</text>` : n.chosen ? `<path d="M${n.px - 3.5} ${n.py}l2.5 2.7 4.5-5" fill="none" stroke="#fff" stroke-width="2"/>` : "")
       + (l ? `<text x="${l[0]}" y="${l[1]}" text-anchor="middle" font-size="13" font-weight="600" fill="#191f28" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${esc(n.name)}</text>` : "") + `</g>`;
   });
+  if (dest) s += `<g transform="translate(${dest[0]} ${dest[1]})"><path d="M0 0C-5-9-14-14-14-24A14 14 0 0 1 14-24C14-14 5-9 0 0Z" fill="#e03131" stroke="#fff" stroke-width="2"/><circle cy="-24" r="5" fill="#fff"/></g>`;
+  if (me) s += `<g transform="translate(${me[0]} ${me[1]})"><circle r="${Math.min(me[2], 400)}" fill="#1b64da" fill-opacity=".13"/><circle r="9" fill="#1b64da" stroke="#fff" stroke-width="3"/></g>`;
   return s + hub;
 }
 
@@ -115,6 +117,12 @@ function naverPos(p) {
   const o = pr.fromCoordToOffset(new naver.maps.LatLng(b.getNE().lat(), b.getSW().lng()));
   const q = pr.fromCoordToOffset(new naver.maps.LatLng(p.lat, p.lng));
   return [q.x - o.x, q.y - o.y];
+}
+function addressOf(lat, lng) {
+  return new Promise(ok => {
+    if (!nmap || !naver.maps.Service || !naver.maps.Service.reverseGeocode) return ok("");
+    naver.maps.Service.reverseGeocode({ coords: new naver.maps.LatLng(lat, lng) }, (st, res) => ok(st === naver.maps.Service.Status.OK && res.v2 ? res.v2.address.roadAddress || res.v2.address.jibunAddress || "" : ""));
+  });
 }
 function geocode(addr) {
   return new Promise(ok => {

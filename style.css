@@ -8,6 +8,7 @@ button:hover{background:#e9ecef}
 button.main{background:var(--blue);color:#fff}button.main:hover{background:#1554bd}
 button.plain{background:none;padding:0;width:44px;font-size:20px}
 button.link{background:none;color:var(--sub);padding:0;font-weight:500;font-size:14px}
+button.link.go{color:var(--blue);font-weight:600}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;border:1px solid #d5dade;border-radius:10px;background:#fff;padding:9px 12px;font-size:16px}
@@ -46,6 +47,16 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr)}
 .zoom button{background:#fff;border-radius:0;width:44px;padding:0;font-size:20px;font-weight:400}.zoom button+button{border-top:1px solid var(--line)}
 .opts{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:1}
 .opts label{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0003;padding:0 14px;min-height:40px;display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+#gps[aria-pressed=true]{color:#fff;background:var(--blue)}
+#gps{display:grid;place-items:center}
+#dest{position:absolute;left:12px;bottom:32px;width:min(380px,calc(100% - 80px));background:#fff;border-radius:14px;box-shadow:0 2px 10px #0004;padding:14px 14px 12px;z-index:2}
+#dest b{font-size:17px;display:block;padding-right:34px}#dest p{margin:2px 0 10px;color:var(--sub);font-size:14px}
+#dest .x{position:absolute;right:4px;top:4px}
+#dest .go{display:flex;gap:8px}#dest .go a{flex:1;min-height:46px;display:grid;place-items:center;border-radius:10px;font-weight:600;background:var(--fill);color:var(--ink);text-align:center;padding:4px 8px;text-decoration:none}
+#dest .go a.main{background:var(--blue);color:#fff;flex:1.5}
+#dest .get{display:inline-block;font-size:13px;margin-top:8px;color:var(--sub)}
+.star{color:#b35c00;font-weight:600;font-size:14px;white-space:nowrap}
+.sort{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 0;font-size:14px;color:var(--sub)}.sort select{width:auto;min-height:40px;padding:6px 10px;font-size:16px;color:var(--ink)}
 #toast{position:absolute;left:12px;right:150px;top:12px;margin:0;background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;width:fit-content;max-width:calc(100% - 162px);z-index:2}
 
 .item{padding:16px 0;border-bottom:1px solid var(--line)}
@@ -53,7 +64,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr)}
 .item>label{display:flex;gap:12px;align-items:center;cursor:pointer}
 .item b{font-size:17px}.item em{font-style:normal;font-size:14px;color:var(--c)}
 .item p{margin:4px 0 0 32px;font-size:15px}.sub{color:var(--sub);font-size:14px!important}
-.acts{display:flex;gap:16px;margin-left:32px;align-items:center;font-size:14px}.acts a{padding:11px 0}
+.acts{display:flex;flex-wrap:wrap;gap:0 14px;margin-left:32px;align-items:center;font-size:14px}.acts a{padding:11px 0}
 .when{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px 32px}
 .when input{grid-column:1/-1}
 .slot{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}

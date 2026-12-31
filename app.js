@@ -26,7 +26,8 @@ try {
   if (d && okTrips(d)) trips = d; else if (Array.isArray(o)) { const m = migrate(o); if (okTrips(m)) trips = m; }
 } catch {}
 // 기본 데이터에 새로 생긴 장소를, 이미 저장된 여행에도 한 번만 더해 줌
-for (const d of DEFAULT_TRIPS) { const t = trips.find(x => x.id === d.id), v = t?.v || 1; if (t && v < (d.v || 1)) { t.places.push(...clone(d.places.filter(p => p.since > v && !t.places.some(q => q.id === p.id)))); t.v = d.v; } }
+for (const d of DEFAULT_TRIPS) { const t = trips.find(x => x.id === d.id), v = t?.v || 1; if (t && v < (d.v || 1)) { for (const p of d.places) { const q = t.places.find(x => x.id === p.id); if (q) for (const k of ["rate", "rateN", "yt"]) if (q[k] == null || q[k] === "") if (p[k] != null) q[k] = p[k]; } t.places.push(...clone(d.places.filter(p => p.since > v && !t.places.some(q => q.id === p.id)))); t.v = d.v; } }
+let me = null, watch = null, follow = false, dest = null, sort = ls.get("tg-sort") || "base";
 let trip = null, tab = "places", day = 1, hidden = new Set(), sel = "", view = null, picking = null;
 
 const save = () => ls.set("tg2-trips", JSON.stringify(trips));
@@ -40,11 +41,11 @@ const toast = (m, ms = 6000) => { const t = $("#toast"); t.textContent = m; t.hi
 
 /* ---------- 첫 화면 ---------- */
 function home() {
-  trip = null; picking = null; toast(""); $("#home").hidden = false; $("#trip").hidden = true; document.title = "여행 지도";
+  trip = null; picking = null; setDest(null); toast(""); $("#home").hidden = false; $("#trip").hidden = true; document.title = "여행 지도";
   $("#trips").innerHTML = trips.map(t => `<button class="dest" data-t="${esc(t.id)}"><div><b>${esc(t.title)}</b><span>${esc(range(t))} · 장소 ${t.places.length}곳</span></div><i aria-hidden="true">›</i></button>`).join("") + `<button class="main" id="new">여행지 추가하기</button>`;
 }
 function openTrip(t) {
-  trip = t; tab = "places"; day = 1; hidden = new Set(); sel = ""; view = null; picking = null;
+  trip = t; tab = "places"; day = 1; hidden = new Set(); sel = ""; view = null; picking = null; setDest(null);
   $("#home").hidden = true; $("#trip").hidden = false; render(); fit(); connect();
 }
 $("#trips").onclick = e => { const b = e.target.closest("[data-t]"); if (b) openTrip(trips.find(t => t.id === b.dataset.t)); else if (e.target.id === "new") tripForm(); };
@@ -61,8 +62,10 @@ function draw() {
   const planned = new Set(trip.plan.map(i => i.place));
   const nodes = shown().filter(p => p.lat != null).map((p, i) => { const [x, y] = nmap ? naverPos(p) : project(view, p.lat, p.lng); return { id: p.id, name: p.name, color: CATEGORIES[p.cat].color, x, y, num: tab === "plan" ? i + 1 : 0, on: p.id === sel, chosen: planned.has(p.id) }; });
   $("#pins").setAttribute("viewBox", `0 0 ${w} ${h}`);
-  $("#pins").innerHTML = pinSVG({ w, h, nodes, route: tab === "plan", mind: $("#mind").checked ? trip.title : "" });
+  $("#pins").innerHTML = pinSVG({ w, h, nodes, route: tab === "plan", mind: $("#mind").checked ? trip.title : "", me: me && [...at(me), me.acc * pxPerM(me.lat)], dest: dest && dest.lat != null && at(dest) });
 }
+const at = p => nmap ? naverPos(p) : project(view, p.lat, p.lng);
+const pxPerM = lat => (nmap ? 256 * 2 ** nmap.getZoom() : view.k) / (40075017 * Math.cos(lat * Math.PI / 180));
 let raf = 0; const redraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
 function fit() {
   const v = fitView(mapEl.clientWidth, mapEl.clientHeight, shown(), trip.center, trip.zoom);
@@ -80,7 +83,7 @@ function setPicked(lat, lng) {
 }
 function startPick(p) { picking = p; toast(`지도에서 '${p.name}' 위치를 누르세요`, 0); mapEl.scrollIntoView({ block: "center" }); }
 const pts = new Map(); let moved = 0, dist = 0;
-mapEl.addEventListener("pointerdown", e => { if (nmap || e.target.closest("button,label")) return; if (!pts.size) moved = 0; pts.set(e.pointerId, [e.clientX, e.clientY]); dist = 0; });
+mapEl.addEventListener("pointerdown", e => { if (nmap || e.target.closest("button,label,#dest")) return; if (!pts.size) moved = 0; pts.set(e.pointerId, [e.clientX, e.clientY]); dist = 0; });
 addEventListener("pointermove", e => {
   const o = pts.get(e.pointerId); if (!o || !view) return;
   const dx = e.clientX - o[0], dy = e.clientY - o[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
@@ -96,15 +99,71 @@ mapEl.addEventListener("wheel", e => {
   }
   e.preventDefault(); const r = mapEl.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 mapEl.addEventListener("click", e => {
-  if (moved > 8 || e.target.closest("button,label")) return;
-  if (picking) { if (!nmap) { const r = mapEl.getBoundingClientRect(); setPicked(...unproject(view, e.clientX - r.left, e.clientY - r.top)); } return; }
-  const g = e.target.closest("[data-id]"); if (!g) return;
-  sel = g.dataset.id; tab = "places"; hidden.delete(place(sel).cat); render(); $(`[data-p="${CSS.escape(sel)}"]`)?.scrollIntoView({ block: "nearest" });
+  if (moved > 8 || e.target.closest("button,label,#dest")) return;
+  const g = !picking && e.target.closest("[data-id]");
+  if (!g) { if (!nmap && !e.target.closest("#dest")) { const r = mapEl.getBoundingClientRect(); tapped(...unproject(view, e.clientX - r.left, e.clientY - r.top)); } return; }
+  sel = g.dataset.id; setDest(destOf(place(sel))); tab = "places"; hidden.delete(place(sel).cat); render(); $(`[data-p="${CSS.escape(sel)}"]`)?.scrollIntoView({ block: "nearest" });
 });
 $("#zin").onclick = () => zoomAt(1.6); $("#zout").onclick = () => zoomAt(1 / 1.6); $("#mind").onchange = redraw;
 $("#sat").checked = ls.get("tg-sat") === "1";
 $("#sat").onchange = e => { setSatellite(e.target.checked); ls.set("tg-sat", e.target.checked ? "1" : ""); };
 const ro = new ResizeObserver(redraw); ro.observe(mapEl);
+
+/* ---------- 내 위치 ---------- */
+const dist2 = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const km = d => d < 1 ? Math.round(d * 100) * 10 + "m" : d.toFixed(d < 10 ? 1 : 0) + "km";
+const far = p => me && p.lat != null ? dist2(me, p) : null;
+function centerOn(p, z = 14) {
+  if (nmap) { if (nmap.getZoom() < z) nmap.setZoom(z); nmap.setCenter(new naver.maps.LatLng(p.lat, p.lng)); }
+  else { view.k = Math.max(view.k, 256 * 2 ** (z - 1)); view.cx = mx(p.lng); view.cy = my(p.lat); }
+  redraw();
+}
+function stopGps() { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; me = null; $("#gps").setAttribute("aria-pressed", "false"); if (trip) render(); drawDest(); }
+$("#gps").onclick = () => {
+  if (watch != null) return stopGps();
+  if (EMBED) return toast("미리보기에서는 위치를 쓸 수 없어요. 웹 주소에서 열어 주세요.");
+  if (!navigator.geolocation) return toast("이 브라우저는 위치 기능을 지원하지 않아요.");
+  $("#gps").setAttribute("aria-pressed", "true"); follow = true; toast("내 위치를 찾는 중이에요.", 0);
+  let listed = 0;
+  watch = navigator.geolocation.watchPosition(g => {
+    me = { lat: g.coords.latitude, lng: g.coords.longitude, acc: g.coords.accuracy };
+    if (!trip) return;
+    if (follow) { follow = false; toast(""); centerOn(me); }
+    // 목록의 거리는 30초마다만 새로 그려, 입력 중인 내용을 방해하지 않음
+    if (Date.now() - listed > 30000 && !$("#panel").contains(document.activeElement)) { listed = Date.now(); render(); } else redraw();
+    drawDest();
+  }, e => {
+    const first = !me; if (first) stopGps();
+    if (first || e.code === 1) toast(e.code === 1 ? "위치 권한이 꺼져 있어요. 휴대폰 설정에서 이 브라우저의 위치를 허용해 주세요." : "위치를 찾지 못했어요. 실외에서 다시 눌러 주세요.", 9000);
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+};
+
+/* ---------- 도착지와 네이버 내비 ---------- */
+const UA = navigator.userAgent, ANDROID = /Android/i.test(UA), IOS = /iPhone|iPad|iPod/i.test(UA) || (/Mac/.test(UA) && navigator.maxTouchPoints > 1);
+const destOf = p => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, approx: p.approx, addr: p.addr, q: ((p.query || p.name) + " " + (p.addr || "").split(" ").slice(0, 2).join(" ")).trim() });
+function naverApp(action, d) {
+  // 대략 위치만 아는 곳은 엉뚱한 데로 안내하지 않도록 가게 이름으로 검색
+  const exact = d.lat != null && !d.approx;
+  const q = (exact ? `${action}?dlat=${d.lat}&dlng=${d.lng}&dname=${encodeURIComponent(d.name)}` : `search?query=${encodeURIComponent(d.q)}`) + `&appname=${encodeURIComponent(location.origin + location.pathname)}`;
+  if (IOS) return "nmap://" + q;
+  if (ANDROID) return `intent://${q}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`;
+  return "https://map.naver.com/p/search/" + encodeURIComponent(exact && !d.id ? d.addr || `${d.lat},${d.lng}` : d.q);
+}
+function setDest(d) { dest = d; drawDest(); redraw(); }
+function drawDest() {
+  const el = $("#dest"); el.hidden = !dest; if (!dest) { el.innerHTML = ""; return; }
+  const phone = IOS || ANDROID, f = far(dest);
+  el.innerHTML = `<button class="plain x" aria-label="도착지 지우기">×</button><b>${esc(dest.name)}</b><p>${esc([f != null ? "직선거리 " + km(f) : "", dest.addr].filter(Boolean).join(" · ") || "도착지로 설정했어요")}</p>
+  <div class="go">${phone ? `<a class="main" href="${esc(naverApp("navigation", dest))}">${dest.approx ? "네이버 지도에서 찾기" : "내비 시작"}</a>${dest.approx ? "" : `<a href="${esc(naverApp("route/car", dest))}">경로 보기</a>`}` : `<a class="main" href="${esc(naverApp("", dest))}" target="_blank" rel="noopener">네이버 지도에서 보기</a>`}</div>
+  ${phone ? `<a class="get" href="${IOS ? "https://apps.apple.com/kr/app/id311867728" : "https://play.google.com/store/apps/details?id=com.nhn.android.nmap"}">앱이 안 열리면 네이버 지도 설치</a>` : `<span class="get">내비는 휴대폰에서 열면 바로 시작돼요</span>`}`;
+  el.querySelector(".x").onclick = () => setDest(null);
+}
+async function tapped(lat, lng) {
+  if (picking) return setPicked(lat, lng);
+  const d = { name: "지도에서 고른 곳", lat: +lat.toFixed(6), lng: +lng.toFixed(6), addr: "", q: "" };
+  setDest(d); const a = await addressOf(lat, lng);
+  if (a && dest === d) { d.addr = a; drawDest(); }
+}
 
 let tried = false;
 async function connect() {
@@ -114,13 +173,13 @@ async function connect() {
   const id = ls.get("tg-key") || NAVER_CLIENT_ID; if (!id) return;
   try {
     await loadNaver(id); if (!trip) { tried = false; return; }
-    startNaver($("#naver"), trip.center, trip.zoom, redraw, setPicked); fit(); locate();
+    startNaver($("#naver"), trip.center, trip.zoom, redraw, tapped); fit(); locate();
   } catch (e) { redraw(); toast(e.message, 0); }
 }
 window.addEventListener("naver-auth-fail", e => { redraw(); toast(e.detail, 0); });
 async function locate() {
   const t = trip; let n = 0;
-  for (const p of t.places) if ((p.approx || p.lat == null) && p.addr) { const g = await geocode(p.addr); if (g) { Object.assign(p, g, { approx: false }); n++; } }
+  for (const p of t.places) if ((p.approx || p.lat == null) && p.addr) { const g = await geocode(p.addr); if (g) { Object.assign(p, g, { approx: false }); n++; if (dest?.id === p.id) setDest(destOf(p)); } }
   if (n) { save(); if (trip === t) fit(); }
 }
 
@@ -138,13 +197,18 @@ function render() {
 }
 function placesHTML() {
   const list = trip.places.filter(p => !hidden.has(p.cat));
-  return list.map(p => {
+  // 별점순은 평가한 사람이 적으면 낮춰 계산 (1명이 준 5.0이 맨 위로 오지 않게)
+  const score = p => p.rate ? (p.rate * p.rateN + 3.8 * 5) / (p.rateN + 5) : 0;
+  if (sort === "rate") list.sort((a, b) => score(b) - score(a));
+  if (sort === "near" && me) list.sort((a, b) => (far(a) ?? 1e9) - (far(b) ?? 1e9));
+  const head = trip.places.length > 1 ? `<label class="sort"><span>${trip.places.some(p => p.rate) ? "별점은 다이닝코드 기준" : ""}</span><select id="sort" aria-label="정렬">${opt("base", sort, "기본 순서")}${opt("rate", sort, "별점순")}${opt("near", sort, "가까운 순")}</select></label>` : "";
+  return head + list.map(p => {
     const its = trip.plan.filter(i => i.place === p.id), c = CATEGORIES[p.cat];
     return `<article class="item${p.id === sel ? " on" : ""}" data-p="${esc(p.id)}" style="--c:${c.color}">
-    <label><input type="checkbox" data-pick${its.length ? " checked" : ""}><span><b>${esc(p.name)}</b> <em>${c.name}</em></span></label>
+    <label><input type="checkbox" data-pick${its.length ? " checked" : ""}><span><b>${esc(p.name)}</b> <em>${c.name}</em>${p.rate ? ` <span class="star">★ ${(+p.rate).toFixed(1)} (${p.rateN}명)</span>` : ""}</span></label>
     ${its.map(i => `<div class="when" data-i="${esc(i.id)}"><select data-k="day" aria-label="며칠째">${days().map(d => opt(d, i.day, d + "일차")).join("")}</select><select data-k="slot" aria-label="시간대">${SLOTS.map(s => opt(s, i.slot)).join("")}</select><input data-k="memo" value="${esc(i.memo)}" placeholder="비고" aria-label="비고"></div>`).join("")}
-    ${p.memo ? `<p>${esc(p.memo)}</p>` : ""}<p class="sub">${esc([p.hours, p.tel].filter(Boolean).join(" · ") || p.addr)}</p>
-    <div class="acts"><a href="${esc(nv(p))}" target="_blank" rel="noopener">네이버 지도</a>${url(p.book) ? `<a href="${esc(p.book)}" target="_blank" rel="noopener">예약</a>` : ""}${url(p.yt) ? `<a href="${esc(p.yt)}" target="_blank" rel="noopener">유튜브</a>` : ""}<button class="link" data-a="edit">수정</button>${p.lat == null ? `<button class="link" data-a="pin">위치 찍기</button>` : ""}</div></article>`;
+    ${p.memo ? `<p>${esc(p.memo)}</p>` : ""}<p class="sub">${esc([far(p) != null ? km(far(p)) : "", p.hours, p.tel].filter(Boolean).join(" · ") || p.addr)}</p>
+    <div class="acts"><button class="link go" data-a="dest">도착지로</button><a href="${esc(nv(p))}" target="_blank" rel="noopener">네이버 지도</a>${url(p.book) ? `<a href="${esc(p.book)}" target="_blank" rel="noopener">예약</a>` : ""}<a href="${esc(url(p.yt) || "https://www.youtube.com/results?search_query=" + encodeURIComponent(trip.title + " " + p.name))}" target="_blank" rel="noopener">${url(p.yt) ? "유튜브" : "유튜브 검색"}</a><button class="link" data-a="edit">수정</button>${p.lat == null ? `<button class="link" data-a="pin">위치 찍기</button>` : ""}</div></article>`;
   }).join("") + (trip.places.length ? "" : `<p style="padding:24px 0 0">가고 싶은 식당, 카페, 놀거리를 추가하세요.</p>`) + `<div class="foot"><button class="main" data-a="add">장소 추가</button></div>`;
 }
 function choices(slot, cur) {
@@ -169,6 +233,7 @@ $("#panel").addEventListener("input", e => {
 });
 $("#panel").addEventListener("change", e => {
   const t = e.target, k = t.dataset.k;
+  if (t.id === "sort") { sort = t.value; ls.set("tg-sort", sort); if (sort === "near" && !me) { if (watch == null) $("#gps").click(); } render(); $("#sort").focus(); return; }
   if ("pick" in t.dataset) {
     const p = place(t.closest("[data-p]").dataset.p); sel = p.id;
     if (t.checked) trip.plan.push({ id: uid(), day: Math.min(day, trip.days), slot: CATEGORIES[p.cat].slot, place: p.id, memo: "" }); else trip.plan = trip.plan.filter(i => i.place !== p.id);
@@ -181,7 +246,7 @@ $("#panel").addEventListener("change", e => {
 });
 $("#panel").onclick = e => {
   const b = e.target.closest("[data-a]"); if (!b) return; const p = place(b.closest("[data-p]")?.dataset.p);
-  ({ add: () => placeForm(), edit: () => placeForm(p), pin: () => startPick(p), print: () => print(),
+  ({ dest: () => { sel = p.id; setDest(destOf(p)); render(); if (p.lat != null && p.lng != null) centerOn(p); mapEl.scrollIntoView({ block: "center" }); }, add: () => placeForm(), edit: () => placeForm(p), pin: () => startPick(p), print: () => print(),
     more: () => { const s = b.closest("[data-s]").dataset.s; b.insertAdjacentHTML("beforebegin", `<div class="pick" data-i=""><select data-k="place" aria-label="${s} 장소">${choices(s, "")}</select><input data-k="memo" placeholder="비고" aria-label="${s} 비고"></div>`); b.remove(); } })[b.dataset.a]?.();
 };
 
@@ -238,7 +303,7 @@ addEventListener("beforeprint", () => {
   const w = 760, h = 400, ids = new Set(trip.plan.map(i => i.place)), ps = trip.places.filter(p => ids.has(p.id) && p.lat != null), v = fitView(w, h, ps, trip.center, trip.zoom);
   const nodes = ps.map(p => { const [x, y] = project(v, p.lat, p.lng); return { id: p.id, name: p.name, color: CATEGORIES[p.cat].color, x, y, num: 0, on: false, chosen: true }; });
   $("#sheet").innerHTML = `<h1>${esc(trip.title)}</h1><p>${esc(range(trip))}</p><svg viewBox="0 0 ${w} ${h}" style="background:#dfe9f1"><svg width="${w}" height="${h}">${baseSVG(v).replace(/<text /g, '<text font-size="12" fill="#8a949e" text-anchor="middle" ')}</svg>${pinSVG({ w, h, nodes, mind: $("#mind").checked ? trip.title : "" })}</svg>`
-    + days().map(d => `<h3>${d}일차 ${esc(dateOf(trip, d))}</h3><table>${by(d).map(i => { const p = place(i.place); return `<tr><td>${i.slot}</td><td>${p ? `<b>${esc(p.name)}</b> <a href="${esc(nv(p))}">네이버 지도</a><br><small>${esc([p.memo, p.hours, p.addr, p.tel].filter(Boolean).join(" · "))}</small>` : ""}</td><td>${esc(i.memo)}</td></tr>`; }).join("") || "<tr><td></td><td>아직 비어 있음</td><td></td></tr>"}</table>`).join("");
+    + days().map(d => `<h3>${d}일차 ${esc(dateOf(trip, d))}</h3><table>${by(d).map(i => { const p = place(i.place); return `<tr><td>${i.slot}</td><td>${p ? `<b>${esc(p.name)}</b> <a href="${esc(nv(p))}">네이버 지도</a><br><small>${esc([p.rate ? `★ ${(+p.rate).toFixed(1)} (${p.rateN}명)` : "", p.memo, p.hours, p.addr, p.tel].filter(Boolean).join(" · "))}</small>` : ""}</td><td>${esc(i.memo)}</td></tr>`; }).join("") || "<tr><td></td><td>아직 비어 있음</td><td></td></tr>"}</table>`).join("");
 });
 home();
 }
