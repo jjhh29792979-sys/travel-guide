@@ -26,7 +26,9 @@ try {
   if (d && okTrips(d)) trips = d; else if (Array.isArray(o)) { const m = migrate(o); if (okTrips(m)) trips = m; }
 } catch {}
 // 기본 데이터에 새로 생긴 장소를, 이미 저장된 여행에도 한 번만 더해 줌
-for (const d of DEFAULT_TRIPS) { const t = trips.find(x => x.id === d.id), v = t?.v || 1; if (t && v < (d.v || 1)) { for (const p of d.places) { const q = t.places.find(x => x.id === p.id); if (q) for (const k of ["rate", "rateN", "yt"]) if (q[k] == null || q[k] === "") if (p[k] != null) q[k] = p[k]; } t.places.push(...clone(d.places.filter(p => p.since > v && !t.places.some(q => q.id === p.id)))); t.v = d.v; } }
+for (const d of DEFAULT_TRIPS) { const t = trips.find(x => x.id === d.id), v = t?.v || 1; if (t && v < (d.v || 1)) { for (const p of d.places) { const q = t.places.find(x => x.id === p.id); if (q) for (const k of ["rate", "rateN", "yt"]) if (q[k] == null || q[k] === "") if (p[k] != null) q[k] = p[k]; } t.places.push(...clone(d.places.filter(p => p.since > v && !t.places.some(q => q.id === p.id)))); for (const i of t.plan) if (i.id === "i4" && i.place === "p5") Object.assign(i, clone(d.plan.find(x => x.id === "i4")), { day: i.day, slot: i.slot });
+  // 뺀 장소라도 직접 일정에 담은 곳은 남겨 둠
+  t.places = t.places.filter(p => !(d.removed || []).includes(p.id) || t.plan.some(i => i.place === p.id)); t.v = d.v; } }
 let me = null, watch = null, follow = false, dest = null, sort = ls.get("tg-sort") || "base";
 let trip = null, tab = "places", day = 1, hidden = new Set(), sel = "", view = null, picking = null;
 
