@@ -38,7 +38,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr)}
 #panel{grid-column:1;grid-row:1;overflow-y:auto;padding:4px 20px 32px;border-right:1px solid var(--line)}
 #map{grid-column:2;grid-row:1;position:relative;overflow:hidden;background:#dfe9f1;touch-action:none;user-select:none}
 #map>svg,#naver{position:absolute;inset:0;width:100%;height:100%}
-#pins{pointer-events:none}#pins [data-id]{pointer-events:auto;cursor:pointer}
+#base,#pins{pointer-events:none}#pins [data-id]{pointer-events:auto;cursor:pointer}
 .land{fill:#f8f8f6;stroke:#d6dadd;stroke-width:1;vector-effect:non-scaling-stroke}
 .far{fill:#f8f8f6;stroke:#d6dadd;stroke-width:.8;vector-effect:non-scaling-stroke}
 #base text{fill:#8a949e;font-size:13px;text-anchor:middle}

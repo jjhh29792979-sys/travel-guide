@@ -99,7 +99,11 @@ function startNaver(el, center, zoom, onMove, onClick) {
   ["bounds_changed", "center_changed", "zoom_changed", "drag", "idle", "size_changed"].forEach(e => naver.maps.Event.addListener(nmap, e, onMove));
   naver.maps.Event.addListener(nmap, "click", e => onClick(e.coord.lat(), e.coord.lng()));
 }
-function destroyNaver() { if (nmap) { nmap = null; document.getElementById("naver").innerHTML = ""; } }
+function destroyNaver() {
+  nmap = null;
+  const el = document.getElementById("naver"), fresh = el.cloneNode(false);   // 실패 때 남는 글자와 배경까지 지움
+  fresh.removeAttribute("style"); el.replaceWith(fresh);
+}
 function naverPos(p) {
   const pr = nmap.getProjection(), b = nmap.getBounds();
   const o = pr.fromCoordToOffset(new naver.maps.LatLng(b.getNE().lat(), b.getSW().lng()));

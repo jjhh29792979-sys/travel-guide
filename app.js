@@ -88,7 +88,13 @@ addEventListener("pointermove", e => {
   else { view.cx -= dx / view.k; view.cy -= dy / view.k; redraw(); }
 });
 for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => { pts.delete(e.pointerId); dist = 0; });
-mapEl.addEventListener("wheel", e => { if (nmap) return; e.preventDefault(); const r = mapEl.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+let wheelAt = 0;
+mapEl.addEventListener("wheel", e => {
+  if (nmap) {   // 핀 위에서 굴린 휠도 네이버 지도 확대로 넘김
+    if (e.target.closest("#pins")) { e.preventDefault(); if (Date.now() - wheelAt > 150) { wheelAt = Date.now(); zoomAt(e.deltaY < 0 ? 2 : .5); } }
+    return;
+  }
+  e.preventDefault(); const r = mapEl.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 mapEl.addEventListener("click", e => {
   if (moved > 8 || e.target.closest("button,label")) return;
   if (picking) { if (!nmap) { const r = mapEl.getBoundingClientRect(); setPicked(...unproject(view, e.clientX - r.left, e.clientY - r.top)); } return; }
