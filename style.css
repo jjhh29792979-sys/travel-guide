@@ -44,7 +44,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr)}
 #base text{fill:#8a949e;font-size:13px;text-anchor:middle}
 .zoom{position:absolute;right:12px;bottom:28px;display:grid;box-shadow:0 1px 4px #0003;border-radius:10px;overflow:hidden}
 .zoom button{background:#fff;border-radius:0;width:44px;padding:0;font-size:20px;font-weight:400}.zoom button+button{border-top:1px solid var(--line)}
-#lines{position:absolute;right:12px;top:12px;background:#fff;border-radius:10px;box-shadow:0 1px 4px #0003;padding:0 14px;min-height:40px;display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.opts{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:1}
+.opts label{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0003;padding:0 14px;min-height:40px;display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
 #toast{position:absolute;left:12px;right:150px;top:12px;margin:0;background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;width:fit-content;max-width:calc(100% - 162px);z-index:2}
 
 .item{padding:16px 0;border-bottom:1px solid var(--line)}

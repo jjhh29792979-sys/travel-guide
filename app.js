@@ -102,6 +102,8 @@ mapEl.addEventListener("click", e => {
   sel = g.dataset.id; tab = "places"; hidden.delete(place(sel).cat); render(); $(`[data-p="${CSS.escape(sel)}"]`)?.scrollIntoView({ block: "nearest" });
 });
 $("#zin").onclick = () => zoomAt(1.6); $("#zout").onclick = () => zoomAt(1 / 1.6); $("#mind").onchange = redraw;
+$("#sat").checked = ls.get("tg-sat") === "1";
+$("#sat").onchange = e => { setSatellite(e.target.checked); ls.set("tg-sat", e.target.checked ? "1" : ""); };
 const ro = new ResizeObserver(redraw); ro.observe(mapEl);
 
 let tried = false;

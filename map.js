@@ -41,7 +41,7 @@ function pinSVG({ w, h, nodes, route, mind }) {
     if (d < min) { if (d < .1) { dx = Math.cos(i + j); dy = Math.sin(i + j); d = 1; } const o = (min - d) / 2 / d; a.px -= dx * o; a.py -= dy * o; b.px += dx * o; b.py += dy * o; }
   }
   let s = "";
-  if (route && nodes.length > 1) s += `<path d="M${[...nodes].sort((a, b) => a.num - b.num).map(n => n.px + " " + n.py).join("L")}" fill="none" stroke="#191f28" stroke-opacity=".45" stroke-width="2"/>`;
+  if (route && nodes.length > 1) s += `<path d="M${[...nodes].sort((a, b) => a.num - b.num).map(n => n.px + " " + n.py).join("L")}" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".8"/>`.replace(/^(<path d="([^"]*)".*)$/, '$1<path d="$2" fill="none" stroke="#191f28" stroke-opacity=".7" stroke-width="2"/>');
   let hub = "";
   if (mind && nodes.length) {
     const bw = textW(mind) * 1.15 + 32, cx = Math.max(bw / 2 + 12, w * .3), cy = h * .5;
@@ -96,11 +96,17 @@ function loadNaver(id) {
 }
 function startNaver(el, center, zoom, onMove, onClick) {
   nmap = new naver.maps.Map(el, { center: new naver.maps.LatLng(...center), zoom, scaleControl: false, mapDataControl: false });
+  setSatellite(document.getElementById("sat").checked);
+  document.getElementById("sat-box").hidden = false;
   ["bounds_changed", "center_changed", "zoom_changed", "drag", "idle", "size_changed"].forEach(e => naver.maps.Event.addListener(nmap, e, onMove));
   naver.maps.Event.addListener(nmap, "click", e => onClick(e.coord.lat(), e.coord.lng()));
 }
+// 위성 사진 위에 도로와 지명을 함께 보여 주는 HYBRID 사용
+function setSatellite(on) {
+  if (nmap) nmap.setMapTypeId(naver.maps.MapTypeId[on ? "HYBRID" : "NORMAL"]);
+}
 function destroyNaver() {
-  nmap = null;
+  nmap = null; document.getElementById("sat-box").hidden = true;
   const el = document.getElementById("naver"), fresh = el.cloneNode(false);   // 실패 때 남는 글자와 배경까지 지움
   fresh.removeAttribute("style"); el.replaceWith(fresh);
 }
