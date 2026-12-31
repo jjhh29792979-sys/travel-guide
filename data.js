@@ -14,7 +14,7 @@ const SLOTS = ["아침", "오전", "점심", "오후", "저녁", "밤"];
 const SLOT_FIRST = { "아침": "spot", "오전": "cafe", "점심": "meal", "오후": "spot", "저녁": "meal", "밤": "beer" };
 
 const DEFAULT_TRIPS = [{
-  id: "namhae-2027", title: "남해", start: "2026-12-31", days: 2, center: [34.79, 127.965], zoom: 11,
+  id: "namhae-2027", v: 2, title: "남해", start: "2026-12-31", days: 2, center: [34.79, 127.965], zoom: 11,
   places: [
     { id: "p5", cat: "meal", name: "쿤스트라운지", lat: 34.79769, lng: 128.04284, approx: true, addr: "경남 남해군 삼동면 독일로 34", tel: "0507-1401-4058", hours: "10:00~21:00 (주문 마감 20:00)", memo: "슈바인학센, 소시지, 독일 생맥주. 바다 보이는 테라스", yt: "https://www.youtube.com/watch?v=agsxNSMCLK8" },
     { id: "p7", cat: "meal", name: "부어스트라덴", lat: 34.79764, lng: 128.04293, approx: true, addr: "경남 남해군 삼동면 독일로 33", hours: "09:00~21:00", memo: "슈바인학센, 굴라쉬, 수제 소시지", yt: "https://www.youtube.com/watch?v=9PHuGzi0wkA" },
@@ -30,7 +30,11 @@ const DEFAULT_TRIPS = [{
     { id: "p11", cat: "spot", name: "독일마을", lat: 34.79923, lng: 128.04013, addr: "경남 남해군 삼동면 물건리", hours: "마을은 상시, 파독전시관은 1/1 휴관", memo: "붉은 지붕과 바다 풍경" },
     { id: "p13", cat: "spot", name: "원예예술촌", lat: 34.8025, lng: 128.0365, approx: true, addr: "경남 남해군 삼동면 예술길 39", tel: "055-867-4702", hours: "09:00~18:00, 화요일 휴무", memo: "독일마을 옆 정원 마을" },
     { id: "p14", cat: "spot", name: "남해보물섬전망대", lat: 34.7698, lng: 128.0534, approx: true, addr: "경남 남해군 삼동면 동부대로 720", tel: "055-867-7202", hours: "09:00~18:00, 화요일 휴무", memo: "스카이워크 체험 13,000" },
-    { id: "p15", cat: "spot", name: "설리스카이워크", lat: 34.7085, lng: 128.0222, approx: true, addr: "경남 남해군 미조면 미송로303번길 176", tel: "055-867-4252", hours: "09:00~18:00, 화요일 휴무", memo: "입장 2,000, 하늘그네 7,000" }
+    { id: "p15", cat: "spot", name: "설리스카이워크", lat: 34.7085, lng: 128.0222, approx: true, addr: "경남 남해군 미조면 미송로303번길 176", tel: "055-867-4252", hours: "09:00~18:00, 화요일 휴무", memo: "입장 2,000, 하늘그네 7,000" },
+    { id: "p16", since: 2, cat: "stay", name: "남해의 사계", lat: 34.8123, lng: 128.0442, approx: true, addr: "경남 남해군 삼동면 동천리 814-1", hours: "12/31 낮 조회 가격", memo: "84,000원 · 여기어때 9.5 (20명) · 당일 취소 불가", book: "https://www.yeogi.com/domestic-accommodations/81574" },
+    { id: "p17", since: 2, cat: "stay", name: "블루션 펜션", lat: 34.798412, lng: 128.043753, addr: "경남 남해군 삼동면 동부대로 1125-5", hours: "12/31 낮 조회 가격", memo: "120,000원 · 부킹닷컴 7.3 (24명) · 독일마을 입구", book: "https://www.booking.com/hotel/kr/bluesean-pension.html?aid=8132308&checkin=2026-12-31&checkout=2027-01-01&no_rooms=1&group_adults=2&selected_currency=KRW&label=mcp_rid-af699554e5bb558c" },
+    { id: "p18", since: 2, cat: "stay", name: "독일마을 베토벤하우스", lat: 34.798615, lng: 128.039105, addr: "경남 남해군 삼동면 독일로 61-47", hours: "12/31 낮 조회 가격", memo: "240,000원 · 부킹닷컴 7.3 (19명) · 독일마을 안", book: "https://www.booking.com/hotel/kr/betobenhauseu.html?aid=8132308&checkin=2026-12-31&checkout=2027-01-01&no_rooms=1&group_adults=2&selected_currency=KRW&label=mcp_rid-af699554e5bb558c" },
+    { id: "p19", since: 2, cat: "stay", name: "화이트 하우스", lat: 34.781462, lng: 127.927595, addr: "경남 남해군 이동면 미국마을길 29", hours: "12/31 낮 조회 가격", memo: "60,000원 · 부킹닷컴 후기 없음", book: "https://www.booking.com/hotel/kr/white-house-namhae-gun.html?aid=8132308&checkin=2026-12-31&checkout=2027-01-01&no_rooms=1&group_adults=2&selected_currency=KRW&label=mcp_rid-af699554e5bb558c" }
   ],
   plan: [
     { id: "i1", day: 1, slot: "밤", place: "p3", memo: "포장해서 숙소에서. 되는지 전화 먼저" },

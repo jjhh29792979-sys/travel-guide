@@ -25,6 +25,8 @@ try {
   const d = JSON.parse(ls.get("tg2-trips")), o = JSON.parse(ls.get("tg-trips"));
   if (d && okTrips(d)) trips = d; else if (Array.isArray(o)) { const m = migrate(o); if (okTrips(m)) trips = m; }
 } catch {}
+// 기본 데이터에 새로 생긴 장소를, 이미 저장된 여행에도 한 번만 더해 줌
+for (const d of DEFAULT_TRIPS) { const t = trips.find(x => x.id === d.id), v = t?.v || 1; if (t && v < (d.v || 1)) { t.places.push(...clone(d.places.filter(p => p.since > v && !t.places.some(q => q.id === p.id)))); t.v = d.v; } }
 let trip = null, tab = "places", day = 1, hidden = new Set(), sel = "", view = null, picking = null;
 
 const save = () => ls.set("tg2-trips", JSON.stringify(trips));
@@ -134,7 +136,7 @@ function placesHTML() {
     <label><input type="checkbox" data-pick${its.length ? " checked" : ""}><span><b>${esc(p.name)}</b> <em>${c.name}</em></span></label>
     ${its.map(i => `<div class="when" data-i="${esc(i.id)}"><select data-k="day" aria-label="며칠째">${days().map(d => opt(d, i.day, d + "일차")).join("")}</select><select data-k="slot" aria-label="시간대">${SLOTS.map(s => opt(s, i.slot)).join("")}</select><input data-k="memo" value="${esc(i.memo)}" placeholder="비고" aria-label="비고"></div>`).join("")}
     ${p.memo ? `<p>${esc(p.memo)}</p>` : ""}<p class="sub">${esc([p.hours, p.tel].filter(Boolean).join(" · ") || p.addr)}</p>
-    <div class="acts"><a href="${esc(nv(p))}" target="_blank" rel="noopener">네이버 지도</a>${url(p.yt) ? `<a href="${esc(p.yt)}" target="_blank" rel="noopener">유튜브</a>` : ""}<button class="link" data-a="edit">수정</button>${p.lat == null ? `<button class="link" data-a="pin">위치 찍기</button>` : ""}</div></article>`;
+    <div class="acts"><a href="${esc(nv(p))}" target="_blank" rel="noopener">네이버 지도</a>${url(p.book) ? `<a href="${esc(p.book)}" target="_blank" rel="noopener">예약</a>` : ""}${url(p.yt) ? `<a href="${esc(p.yt)}" target="_blank" rel="noopener">유튜브</a>` : ""}<button class="link" data-a="edit">수정</button>${p.lat == null ? `<button class="link" data-a="pin">위치 찍기</button>` : ""}</div></article>`;
   }).join("") + (trip.places.length ? "" : `<p style="padding:24px 0 0">가고 싶은 식당, 카페, 놀거리를 추가하세요.</p>`) + `<div class="foot"><button class="main" data-a="add">장소 추가</button></div>`;
 }
 function choices(slot, cur) {
